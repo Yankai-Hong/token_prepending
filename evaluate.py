@@ -180,10 +180,16 @@ def main():
         model = tp.tensor_parallel(model, [i for i in range(n_gpus)])
     else:
         if 'llama' in args.model_name_or_path.lower():
+            llama_options = {}
+            if os.environ.get("TP_FP16") == "1":
+                llama_options["torch_dtype"] = torch.float16
             model = LlamaForCausalLM.from_pretrained(args.model_name_or_path,
                                                         device_map='auto',
                                                         output_hidden_states=True,
-                                                        trust_remote_code=True)
+                                                        trust_remote_code=True,
+                                                        **llama_options)
+            print("LLaMA dtype:", next(model.parameters()).dtype)
+            print("Device map:", getattr(model, "hf_device_map", None))
             model.model.plan = args.use_which_plan
             model.model.tp_starting_index = args.tp_starting_index
             model.model.tp_exiting_index = args.tp_exiting_index
@@ -244,7 +250,7 @@ def main():
     # Set params for SentEval
     if args.mode == 'dev' or args.mode == 'fasttest':
         # Fast mode
-        params = {'task_path': PATH_TO_DATA, 'usepytorch': True, 'kfold': 5, 'batch_size': 32}
+        params = {'task_path': PATH_TO_DATA, 'usepytorch': True, 'kfold': 5, 'batch_size': int(os.environ.get('TP_DEV_BATCH', '32'))}
         params['classifier'] = {'nhid': 0, 'optim': 'rmsprop', 'batch_size': 32,
                                          'tenacity': 3, 'epoch_size': 2}
     elif args.mode == 'test':
@@ -347,6 +353,7 @@ def main():
 
     for task in args.tasks:
         se = senteval.engine.SE(params, batcher, prepare)
+        os.environ["TP_TASK_NAME"] = task
         result = se.eval(task)
         results[task] = result
 

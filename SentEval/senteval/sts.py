@@ -78,6 +78,21 @@ class STSEval(object):
                     for kk in range(enc2.shape[0]):
                         sys_score = self.similarity(enc1[kk], enc2[kk])
                         sys_scores.append(sys_score)
+            prediction_path = os.environ.get("TP_PREDICTIONS")
+            if prediction_path:
+                if not (len(input1) == len(input2) == len(gs_scores) == len(sys_scores)):
+                    raise ValueError("Prediction and gold lengths do not match")
+                with open(prediction_path, "a", encoding="utf-8") as out:
+                    for left, right, gold, pred in zip(input1, input2, gs_scores, sys_scores):
+                        row = {
+                            "task": os.environ["TP_TASK_NAME"],
+                            "subset": dataset,
+                            "sentence1": " ".join(left),
+                            "sentence2": " ".join(right),
+                            "gold": float(gold),
+                            "pred": float(pred),
+                        }
+                        out.write(json.dumps(row, ensure_ascii=False) + chr(10))
             all_sys_scores.extend(sys_scores)
             all_gs_scores.extend(gs_scores)
             results[dataset] = {'pearson': pearsonr(sys_scores, gs_scores),

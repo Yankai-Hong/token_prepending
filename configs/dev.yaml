@@ -1,0 +1,33 @@
+gpu_config:
+  cuda_visible_devices: '0'
+models:
+  A-vanilla-last:
+    model_name_or_path: /root/autodl-tmp/tp-artifacts/models/Llama-2-7b-hf
+    use_which_plan: vanilla
+    output_layer: -1
+    tp_starting_index: 0
+    tp_exiting_index: 0
+    batch_size: 16
+    mode: dev
+    task_set: sts
+    prompt_method: prompteol
+  B-tp-27:
+    model_name_or_path: /root/autodl-tmp/tp-artifacts/models/Llama-2-7b-hf
+    use_which_plan: tp
+    output_layer: 27
+    tp_starting_index: 1
+    tp_exiting_index: 7
+    batch_size: 16
+    mode: dev
+    task_set: sts
+    prompt_method: prompteol
+  C-vanilla-27:
+    model_name_or_path: /root/autodl-tmp/tp-artifacts/models/Llama-2-7b-hf
+    use_which_plan: vanilla
+    output_layer: 27
+    tp_starting_index: 0
+    tp_exiting_index: 0
+    batch_size: 16
+    mode: dev
+    task_set: sts
+    prompt_method: prompteol
