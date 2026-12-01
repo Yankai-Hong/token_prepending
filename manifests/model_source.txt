@@ -1,0 +1,7 @@
+source_platform: ModelScope
+repository: f541119578/Llama-2-7b-hf
+requested_revision: master
+revision_note: master is a mutable branch; exact downloaded commit not yet verified
+model_type_expected: Llama 2 7B pretrained/base
+weight_format: safetensors
+official_weight_identity: not yet verified
