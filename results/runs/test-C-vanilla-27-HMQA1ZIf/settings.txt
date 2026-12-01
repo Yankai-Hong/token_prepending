@@ -1,0 +1,4 @@
+mode=test
+key=C-vanilla-27
+TP_FP16=1
+TP_DEV_BATCH=16

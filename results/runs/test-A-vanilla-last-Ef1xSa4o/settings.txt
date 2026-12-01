@@ -1,0 +1,4 @@
+mode=test
+key=A-vanilla-last
+TP_FP16=1
+TP_DEV_BATCH=16
